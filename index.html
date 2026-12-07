@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JejakNikel — Prototipe Aplikasi Ekonomi Sirkular Nikel</title>
+<meta name="claude:search" content="Prototipe aplikasi web ekonomi sirkular untuk rantai nikel Indonesia. Pengguna melihat dasbor neraca material, menghitung umur cadangan dan timbulan slag, mencocokkan pasokan slag dengan pembeli, dan memverifikasi produk lewat kode QR. Tampilan editorial-industrial hitam, putih, merah dengan garis tegas dan bayangan blok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Desain: industrial-editorial. Tinta #111, kertas #FAF8F5, merah #C8102E. Garis 2px, bayangan blok 5px. Tanpa hijau/tosca, tanpa gradien ungu, tanpa radius seragam. */
+:root{--ink:#111;--paper:#FAF8F5;--red:#C8102E;--grey:#8A8A8A;--line:#D9D5CF;--card:#fff;--sh:5px 5px 0 #111}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.05}
+.mono{font-family:"JetBrains Mono",monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+header .in{max-width:1180px;margin:0 auto;padding:26px 24px 0}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:44px;font-weight:800;letter-spacing:-1.5px}
+.brand h1 b{color:var(--red)}
+.brand p{margin:0;color:#BDBDBD;font-size:13px;max-width:560px}
+.tenun{height:10px;background:repeating-linear-gradient(90deg,var(--red) 0 14px,#111 14px 18px,#fff 18px 20px,#111 20px 24px)}
+nav{display:flex;gap:0;margin-top:22px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:12px 18px;font-weight:700;font-size:14px;border:2px solid #333;border-bottom:0;margin-right:-2px;background:#1b1b1b}
+nav a span{font-family:"JetBrains Mono",monospace;color:var(--red);margin-right:8px;font-size:12px}
+nav a.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+.view{display:none}.view.on{display:block}
+.lede{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.lede h2{font-size:34px;font-weight:800;letter-spacing:-1px;max-width:720px}
+.lede h2 em{font-style:normal;color:var(--red)}
+.tag{font:700 11px "JetBrains Mono",monospace;letter-spacing:1px;text-transform:uppercase;border:2px solid var(--ink);padding:4px 8px;background:#fff}
+.tag.red{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--card);border:2px solid var(--ink);box-shadow:var(--sh);padding:18px}
+.grid{display:grid;gap:22px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.35fr 1fr}.g2e{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2,.g2e{grid-template-columns:1fr}}
+.kpi .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#555}
+.kpi .val{font:700 38px "JetBrains Mono",monospace;letter-spacing:-1.5px;margin:6px 0 2px}
+.kpi .val small{font-size:15px;letter-spacing:0;color:#555}
+.kpi.hot{background:var(--ink);color:#fff}.kpi.hot .lab,.kpi.hot .val small,.kpi.hot .note{color:#ccc}.kpi.hot .val{color:#fff}
+.kpi .note{font-size:12px;color:#666}
+.card h3{font-size:19px;margin-bottom:4px}
+.sub{font-size:12.5px;color:#666;margin:0 0 12px}
+.seg{display:inline-flex;border:2px solid var(--ink);margin:4px 0 12px}
+.seg button{font:700 12px "Plus Jakarta Sans",system-ui,sans-serif;border:0;background:#fff;padding:7px 11px;cursor:pointer;border-right:2px solid var(--ink)}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--red);color:#fff}
+.src{font-size:11.5px;color:#777;border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
+svg text{font-family:"Plus Jakarta Sans",sans-serif}
+</style>
+<header><div class="in">
+ <div class="brand"><h1>Jejak<b>Nikel</b></h1><p>Prototipe aplikasi ekonomi sirkular untuk rantai nikel Indonesia: mengukur aliran material, menghitung residu, dan mempertemukan slag dengan pembelinya.</p></div>
+ <nav id="nav">
+  <a href="#dasbor" data-v="dasbor"><span>01</span>Dasbor Neraca Material</a>
+  <a href="#kalkulator" data-v="kalkulator"><span>02</span>Kalkulator Cadangan &amp; Slag</a>
+  <a href="#registri" data-v="registri"><span>03</span>Registri &amp; Pencocokan Slag</a>
+  <a href="#verifikasi" data-v="verifikasi"><span>β</span>Verifikasi QR</a>
+ </nav></div><div class="tenun"></div></header>
+
+<main>
+<!-- ============ 01 DASBOR ============ -->
+<section class="view" id="v-dasbor">
+ <div class="lede"><h2>Dari <em>184 juta ton</em> bijih yang masuk, berapa yang benar-benar menjadi produk?</h2><span class="tag">Data resmi · 2024</span></div>
+ <div class="seg" id="srcSeg"><button data-k="bg" class="on">DE Badan Geologi</button><button data-k="mb">DE Dirjen Minerba</button><button data-k="apni">DE APNI</button></div>
+ <div class="grid g4" id="kpis"></div>
+ <div class="grid g2" style="margin-top:22px">
+  <div class="card"><h3>Neraca massa bijih nikel nasional</h3><p class="sub">Masukan (ekstraksi + impor) dibanding tonase ekspor produk olahan, juta ton</p><svg id="massSvg" viewBox="0 0 560 250" width="100%"></svg>
+   <div class="src">Sumber: Kementerian ESDM (2025); CEPII BACI HS12 V202601, diolah. Berat basah; residual bukan ukuran langsung limbah.</div></div>
+  <div class="card"><h3>Ekstraksi tumbuh lebih cepat dari nilai</h3><p class="sub">Indeks 2018 = 1</p><svg id="decSvg" viewBox="0 0 420 250" width="100%"></svg>
+   <div class="src">Nilai ekspor rantai nikel tanpa baja tahan karat (BACI). 2021 tidak tersedia di rilis resmi.</div></div>
+ </div>
+ <div class="card" style="margin-top:22px"><h3>Ekspor produk olahan Indonesia per jenis</h3><p class="sub">Juta ton per tahun — klik legenda untuk menyembunyikan seri</p><div id="legend" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px"></div><svg id="expSvg" viewBox="0 0 1080 260" width="100%"></svg>
+  <div class="src">Sumber: CEPII BACI HS12 V202601 (HS 720260, 750110, 750120, 7502, 7218–7220), diolah.</div></div>
+</section>
+
+<!-- ============ 02 KALKULATOR ============ -->
+<style>
+.ctl{margin:14px 0}.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+.ctl label output{font-family:"JetBrains Mono",monospace;color:var(--red)}
+input[type=range]{width:100%;accent-color:#C8102E}
+.big{font:700 64px/1 "JetBrains Mono",monospace;letter-spacing:-3px}
+.big small{font-size:18px;letter-spacing:0}
+.rowx{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}
+.rowx b{font-family:"JetBrains Mono",monospace}
+.warn{border-left:5px solid var(--red);background:#FCEDEF;padding:10px 12px;font-size:13px;margin-top:14px}
+</style>
+<section class="view" id="v-kalkulator">
+ <div class="lede"><h2>Berapa lama cadangan bertahan, dan berapa <em>slag</em> yang ikut lahir?</h2><span class="tag">Simulasi kebijakan</span></div>
+ <div class="grid g2e">
+  <div class="card"><h3>Asumsi</h3><p class="sub">Geser untuk menguji skenario. Nilai awal = data resmi 2024.</p>
+   <div class="ctl"><label>Cadangan bijih <output id="o_res"></output></label><input id="res" type="range" min="3000" max="9000" step="10" value="5910"></div>
+   <div class="ctl"><label>Ekstraksi tahun dasar <output id="o_de"></output></label><input id="de" type="range" min="100" max="320" step="0.01" value="173.63"></div>
+   <div class="ctl"><label>Pertumbuhan ekstraksi per tahun <output id="o_g"></output></label><input id="g" type="range" min="-5" max="20" step="0.5" value="0"></div>
+   <div class="ctl"><label>Produksi nikel <output id="o_ni"></output></label><input id="ni" type="range" min="1" max="4" step="0.05" value="2.2"></div>
+   <div class="ctl"><label>Pangsa jalur RKEF (pirometalurgi) <output id="o_rk"></output></label><input id="rk" type="range" min="40" max="100" step="1" value="100"></div>
+   <div class="ctl"><label>Pemanfaatan slag (R7/R8) <output id="o_ut"></output></label><input id="ut" type="range" min="0" max="60" step="1" value="5"></div>
+  </div>
+  <div class="grid" style="gap:22px">
+   <div class="card kpi hot"><div class="lab">Umur cadangan</div><div class="big" id="life"></div><div class="note" id="lifeNote"></div></div>
+   <div class="card"><h3>Timbulan slag RKEF per tahun</h3><p class="sub">Faktor 6–16 t slag per t Ni (Bartzas dkk., 2021, dalam Leander dkk., 2026)</p>
+    <svg id="slagSvg" viewBox="0 0 440 120" width="100%"></svg>
+    <div class="rowx"><span>Rentang timbulan</span><b id="slagR"></b></div>
+    <div class="rowx"><span>Dimanfaatkan (R7/R8)</span><b id="slagU"></b></div>
+    <div class="rowx"><span>Tersisa ditimbun</span><b id="slagL" style="color:var(--red)"></b></div>
+    <div class="rowx"><span>Ton bijih per ton Ni (kadar 1,05%)</span><b>95</b></div>
+    <div class="warn" id="warn"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 03 REGISTRI ============ -->
+<style>
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--ink);color:#fff;text-align:left;padding:8px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sel td{background:#FCEDEF}
+tbody tr{cursor:pointer}
+.pill{display:inline-block;font:700 11px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--ink)}
+.pill.ok{background:var(--ink);color:#fff}.pill.no{border-color:var(--red);color:var(--red)}
+.bar{height:9px;background:#eee;border:1px solid var(--ink);position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--red)}
+form.add{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;margin-top:14px;align-items:end}
+@media(max-width:900px){form.add{grid-template-columns:1fr 1fr}}
+form.add label{font-size:11px;font-weight:700;text-transform:uppercase}
+form.add input,form.add select{width:100%;padding:8px;border:2px solid var(--ink);font:14px "Plus Jakarta Sans",system-ui,sans-serif;background:#fff}
+.btn{font:700 13px "Plus Jakarta Sans",system-ui,sans-serif;background:var(--red);color:#fff;border:2px solid var(--ink);padding:9px 14px;cursor:pointer;box-shadow:3px 3px 0 #111}
+.btn.ghost{background:#fff;color:var(--ink)}
+.sample{font:700 11px "JetBrains Mono",monospace;color:var(--red)}
+</style>
+<section class="view" id="v-registri">
+ <div class="lede"><h2>Slag bukan sampah kalau ada <em>pembelinya</em>.</h2><span class="tag red">Data contoh · simulasi</span></div>
+ <p class="sample">Semua pemasok, pembeli dan volume di halaman ini adalah data contoh untuk mendemonstrasikan cara kerja fitur, bukan data perusahaan nyata.</p>
+ <div class="grid g2">
+  <div class="card"><h3>Lot slag tersedia</h3><p class="sub">Pilih satu lot untuk melihat calon pembeli yang paling cocok</p>
+   <table><thead><tr><th>Kode lot</th><th>Pemasok</th><th>Volume (t)</th><th>Fraksi</th><th>Uji pelindian</th></tr></thead><tbody id="lots"></tbody></table>
+   <form class="add" id="addLot">
+    <div><label>Pemasok</label><input name="sup" required placeholder="Smelter D"></div>
+    <div><label>Volume (t)</label><input name="vol" type="number" min="1" required placeholder="1200"></div>
+    <div><label>Fraksi</label><select name="fr"><option>Halus</option><option>Kasar</option></select></div>
+    <div><label>Pelindian</label><select name="tclp"><option value="1">Lolos</option><option value="0">Belum diuji</option></select></div>
+    <div><label>Jarak ke Bahodopi (km)</label><input name="km" type="number" min="0" required placeholder="15"></div>
+    <button class="btn">+ Daftarkan</button>
+   </form></div>
+  <div class="card"><h3>Pencocokan</h3><p class="sub" id="matchHead"></p><div id="matches"></div>
+   <div class="src">Skor = kecocokan fraksi (35) + kecukupan volume (30) + jarak (20) + status uji pelindian (15). Lot yang belum lolos uji pelindian tidak boleh disalurkan untuk penggunaan publik.</div></div>
+ </div>
+</section>
+
+<!-- ============ β VERIFIKASI ============ -->
+<style>
+.ver{display:grid;grid-template-columns:260px 1fr;gap:22px}@media(max-width:900px){.ver{grid-template-columns:1fr}}
+#qr{background:#fff;padding:12px;border:2px solid var(--ink);display:inline-block;min-width:200px;min-height:200px}
+.chain{list-style:none;padding:0;margin:0;border-left:3px solid var(--ink)}
+.chain li{padding:6px 0 14px 18px;position:relative}
+.chain li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;background:var(--paper);border:3px solid var(--ink)}
+.chain li.done::before{background:var(--red);border-color:var(--red)}
+.chain b{display:block;font-size:14px}.chain span{font-size:12.5px;color:#555}
+</style>
+<section class="view" id="v-verifikasi">
+ <div class="lede"><h2>Satu kode, satu jejak: <em>dari tungku ke paving block.</em></h2><span class="tag">Modul pengembangan (β)</span></div>
+ <p class="sample">Data contoh. Modul ini adalah ide pengembangan: setiap produk berbasis slag mendapat kode yang bisa dipindai pembeli untuk memeriksa asal dan hasil ujinya.</p>
+ <div class="card"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px">
+  <div><label style="font-size:11px;font-weight:700;text-transform:uppercase;display:block">Kode lot</label><select id="verSel" style="padding:8px;border:2px solid #111;font:14px 'JetBrains Mono',monospace"></select></div>
+  <button class="btn ghost" id="copyCode">Salin kode</button><span id="copyMsg" style="font-size:12px"></span></div>
+  <div class="ver"><div><div id="qr"></div><div class="mono" id="qrTxt" style="font-size:12px;margin-top:8px"></div></div>
+   <div><h3 id="verTitle" style="margin-bottom:10px"></h3><ul class="chain" id="chain"></ul></div></div></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), fmt=(v,d=1)=>v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const YRS=[2017,2018,2019,2020,2021,2022,2023,2024];
+const EXP={npi:{n:'Feronikel/NPI',c:'#C8102E',t:[1.053,0.827,1.544,2.794,3.443,5.634,8.204,9.288],u:[1.477,1.37,2.571,4.632,7.39,13.464,14.812,13.38]},
+ mhp:{n:'MHP',c:'#111',t:[0.037,0.032,0.04,0.038,0.102,0.535,0.916,1.348],u:[0.325,0.333,0.434,0.402,0.655,2.457,3.075,4.376]},
+ matte:{n:'Matte',c:'#8A8A8A',t:[0.096,0.095,0.091,0.093,0.082,0.258,0.38,0.434],u:[0.63,0.797,0.775,0.787,0.942,3.708,4.441,3.33]},
+ ni:{n:'Nikel tak tempa',c:'#E89AA5',t:[0,0,0,0.001,0,0,0.002,0.051],u:[0,0,0,0.007,0.004,0.003,0.033,0.958]},
+ ss:{n:'Baja tahan karat',c:'#C9C4BC',t:[0.587,2.019,2.317,2.915,4.69,4.856,4.148,4.448],u:[0.936,3.626,4.128,4.856,10.327,12.673,8.854,8.541]},
+ bijih:{u:[0.193,0.868,1.533,0.217,0.028,0.055,0.014,0.001]}};
+const DE={2018:22.14,2019:52.76,2020:48.0,2022:93.73,2023:175.61,2024:173.63};
+const DE24={bg:173.63,mb:215.0,apni:298.49}, SRC={bg:'Badan Geologi',mb:'Dirjen Minerba',apni:'APNI'};
+const RES=5910, IM=10.45;
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;parent&&parent.appendChild(e);return e}
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#dasbor').slice(1);const ok=['dasbor','kalkulator','registri','verifikasi'].includes(v)?v:'dasbor';
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));}
+addEventListener('hashchange',route);
+
+/* ---------- dasbor ---------- */
+let src='bg';
+function proc(i){return EXP.npi.t[i]+EXP.mhp.t[i]+EXP.matte.t[i]+EXP.ni.t[i]}
+function dasbor(){
+ const de=DE24[src], dmi=de+IM, p=proc(7), ps=p+EXP.ss.t[7], rp=RES/de;
+ $('#kpis').innerHTML=[
+  ['Masukan bijih (DMI)',fmt(dmi),'juta t',`DE ${SRC[src]} ${fmt(de,2)} + impor ${fmt(IM,2)}`,''],
+  ['Keluar sebagai ekspor',fmt(p/dmi*100)+'–'+fmt(ps/dmi*100),'%','produk olahan saja – termasuk baja tahan karat','hot'],
+  ['Tertinggal di dalam negeri',fmt(dmi-ps),'juta t','air bijih, slag, tailing, stok, konsumsi domestik',''],
+  ['Umur cadangan (R/P)',fmt(rp,0),'tahun',`cadangan ${fmt(RES/1000,2)} miliar t ÷ ekstraksi 2024`,'']
+ ].map(k=>`<div class="card kpi ${k[4]}"><div class="lab">${k[0]}</div><div class="val">${k[1]} <small>${k[2]}</small></div><div class="note">${k[3]}</div></div>`).join('');
+ // mass balance bars
+ const s=$('#massSvg');s.innerHTML='';const W=400,x0=140,max=dmi;
+ const rows=[['Ekstraksi domestik',de,'#111'],['Impor bijih',IM,'#8A8A8A'],['Ekspor produk olahan',p,'#C8102E'],['Ekspor baja tahan karat',EXP.ss.t[7],'#E89AA5'],['Residual',dmi-ps,'#fff']];
+ rows.forEach((r,i)=>{const y=14+i*46,w=Math.max(2,r[1]/max*W);
+  el('text',{x:0,y:y+20,'font-size':12,'font-weight':700},s,r[0]);
+  el('rect',{x:x0,y:y,width:w,height:30,fill:r[2],stroke:'#111','stroke-width':i==4?2:0,'stroke-dasharray':i==4?'5 3':''},s);
+  el('text',{x:x0+w+6,y:y+20,'font-size':12,'font-family':'JetBrains Mono'},s,fmt(r[1]))});
+ // decoupling
+ const d=$('#decSvg');d.innerHTML='';const yrs=[2018,2019,2020,2022,2023,2024];
+ const val=yrs.map(y=>{const i=YRS.indexOf(y);return ['npi','mhp','matte','ni','bijih'].reduce((a,k)=>a+EXP[k].u[i],0)});
+ const ide=yrs.map(y=>DE[y]/DE[2018]), iv=val.map(v=>v/val[0]);
+ const X=y=>40+(y-2018)/6*360, Y=v=>220-v/8.5*200;
+ [0,2,4,6,8].forEach(t=>{el('line',{x1:40,x2:400,y1:Y(t),y2:Y(t),stroke:'#E6E2DC'},d);el('text',{x:30,y:Y(t)+4,'font-size':10,'text-anchor':'end'},d,t)});
+ yrs.forEach(y=>el('text',{x:X(y),y:240,'font-size':10,'text-anchor':'middle'},d,y));
+ [[ide,'#111','Ekstraksi'],[iv,'#C8102E','Nilai ekspor']].forEach(([a,c,n])=>{
+  el('polyline',{points:a.map((v,i)=>X(yrs[i])+','+Y(v)).join(' '),fill:'none',stroke:c,'stroke-width':3},d);
+  a.forEach((v,i)=>el('rect',{x:X(yrs[i])-4,y:Y(v)-4,width:8,height:8,fill:c},d));
+  const ly=c==='#111'?14:32;el('rect',{x:48,y:ly-9,width:10,height:10,fill:c},d);el('text',{x:64,y:ly,'font-size':12,'font-weight':700,fill:c},d,n+' ×'+fmt(a[a.length-1])+' (2018–2024)')});
+}
+const hidden=new Set();
+function expChart(){const s=$('#expSvg');s.innerHTML='';const keys=['npi','mhp','matte','ni','ss'].filter(k=>!hidden.has(k));
+ const tot=YRS.map((_,i)=>keys.reduce((a,k)=>a+EXP[k].t[i],0)), mx=16, H=210, bw=86;
+ [0,4,8,12,16].forEach(t=>{const y=230-t/mx*H;el('line',{x1:40,x2:1070,y1:y,y2:y,stroke:'#E6E2DC'},s);el('text',{x:32,y:y+4,'font-size':11,'text-anchor':'end'},s,t)});
+ YRS.forEach((yr,i)=>{let b=230;const x=60+i*126;keys.forEach(k=>{const h=EXP[k].t[i]/mx*H;el('rect',{x,y:b-h,width:bw,height:h,fill:EXP[k].c},s);b-=h});
+  el('text',{x:x+bw/2,y:250,'font-size':12,'text-anchor':'middle','font-weight':700},s,yr);
+  el('text',{x:x+bw/2,y:b-6,'font-size':11,'text-anchor':'middle','font-family':'JetBrains Mono'},s,fmt(tot[i]))});
+ $('#legend').innerHTML=['npi','mhp','matte','ni','ss'].map(k=>`<button data-k="${k}" style="border:2px solid #111;background:${hidden.has(k)?'#fff':'#fff'};opacity:${hidden.has(k)?.35:1};padding:4px 8px;font:600 12px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer"><i style="display:inline-block;width:10px;height:10px;background:${EXP[k].c};margin-right:6px;border:1px solid #111"></i>${EXP[k].n}</button>`).join('');}
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;hidden.has(k)?hidden.delete(k):hidden.add(k);expChart()});
+$('#srcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;src=b.dataset.k;document.querySelectorAll('#srcSeg button').forEach(x=>x.classList.toggle('on',x===b));dasbor()});
+
+/* ---------- kalkulator ---------- */
+function calc(){const v=id=>+$('#'+id).value;const res=v('res'),de=v('de'),g=v('g')/100,ni=v('ni'),rk=v('rk')/100,ut=v('ut')/100;
+ $('#o_res').textContent=fmt(res/1000,2)+' miliar t';$('#o_de').textContent=fmt(de,2)+' juta t';$('#o_g').textContent=fmt(g*100)+'%';
+ $('#o_ni').textContent=fmt(ni,2)+' juta t';$('#o_rk').textContent=fmt(rk*100,0)+'%';$('#o_ut').textContent=fmt(ut*100,0)+'%';
+ let yrs;if(Math.abs(g)<1e-9)yrs=res/de;else{const x=1+res*g/de;yrs=x<=0?Infinity:Math.log(x)/Math.log(1+g)}
+ $('#life').innerHTML=isFinite(yrs)?fmt(yrs,1)+' <small>tahun</small>':'∞';
+ $('#lifeNote').textContent=isFinite(yrs)?`Habis sekitar tahun ${Math.floor(2024+yrs)} jika tidak ada penemuan cadangan baru.`:'Ekstraksi menurun cukup cepat sehingga cadangan tidak habis dalam model ini.';
+ const lo=ni*rk*6,hi=ni*rk*16,mid=(lo+hi)/2;$('#slagR').textContent=fmt(lo)+'–'+fmt(hi)+' juta t';$('#slagU').textContent=fmt(mid*ut)+' juta t';$('#slagL').textContent=fmt(mid*(1-ut))+' juta t';
+ const s=$('#slagSvg');s.innerHTML='';const X=t=>20+t/70*400;
+ [0,10,20,30,40,50,60,70].forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:20,y2:80,stroke:'#E6E2DC'},s);el('text',{x:X(t),y:100,'font-size':10,'text-anchor':'middle'},s,t)});
+ el('rect',{x:X(lo),y:30,width:X(hi)-X(lo),height:40,fill:'#111'},s);el('rect',{x:X(lo),y:30,width:(X(hi)-X(lo))*ut,height:40,fill:'#C8102E'},s);
+ el('text',{x:X(70),y:116,'font-size':10,'text-anchor':'end',fill:'#666'},s,'juta ton/tahun · merah = dimanfaatkan');
+ $('#warn').innerHTML=yrs<25?`<b>Peringatan:</b> umur cadangan di bawah 25 tahun. Strategi R2 (perolehan nikel lebih tinggi per ton bijih) menjadi prioritas.`:`Setiap kenaikan 10 poin pemanfaatan slag mengurangi timbunan sekitar <b>${fmt(mid*0.1)} juta ton</b> per tahun.`;}
+document.querySelectorAll('#v-kalkulator input').forEach(i=>i.addEventListener('input',calc));
+
+/* ---------- registri ---------- */
+let LOTS=[{id:'SLG-2412-001',sup:'Smelter A (contoh)',vol:4200,fr:'Kasar',tclp:1,km:4},{id:'SLG-2412-002',sup:'Smelter B (contoh)',vol:1500,fr:'Halus',tclp:1,km:12},
+ {id:'SLG-2412-003',sup:'Smelter C (contoh)',vol:2800,fr:'Kasar',tclp:0,km:22},{id:'SLG-2412-004',sup:'Smelter A (contoh)',vol:900,fr:'Halus',tclp:1,km:4}];
+const BUY=[{n:'Proyek jalan desa (contoh)',need:'Kasar',vol:3000,km:18,pub:1,use:'lapis pondasi jalan'},{n:'UMKM paving block (contoh)',need:'Halus',vol:800,km:9,pub:0,use:'paving block'},
+ {n:'Pabrik bata ringan (contoh)',need:'Halus',vol:1600,km:35,pub:0,use:'bata beton'},{n:'Gedung sekolah (contoh)',need:'Kasar',vol:1200,km:30,pub:1,use:'agregat beton'}];
+let selLot=0;
+function score(l,b){const fr=l.fr===b.need?35:5, vol=Math.min(1,l.vol/b.vol)*30, dist=Math.max(0,20-Math.abs(l.km-b.km)*0.5), t=l.tclp?15:0;
+ return {s:Math.round(fr+vol+dist+t),block:!l.tclp&&b.pub}}
+function reg(){$('#lots').innerHTML=LOTS.map((l,i)=>`<tr class="${i===selLot?'sel':''}" data-i="${i}"><td class="mono">${l.id}</td><td>${l.sup}</td><td class="mono">${l.vol.toLocaleString('id-ID')}</td><td>${l.fr}</td><td><span class="pill ${l.tclp?'ok':'no'}">${l.tclp?'LOLOS':'BELUM'}</span></td></tr>`).join('');
+ const l=LOTS[selLot];$('#matchHead').textContent=`${l.id} · ${l.vol.toLocaleString('id-ID')} t slag ${l.fr.toLowerCase()} dari ${l.sup}`;
+ const r=BUY.map(b=>({b,...score(l,b)})).sort((a,b)=>(a.block-b.block)||(b.s-a.s));
+ $('#matches').innerHTML=r.map((m,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>${i===0&&!m.block?'★ ':''}${m.b.n}</b><span class="mono" style="font-weight:700;color:${m.block?'#8A8A8A':'#C8102E'}">${m.block?'DIBLOKIR':m.s+'/100'}</span></div>
+  <div style="font-size:12.5px;color:#555;margin:2px 0 6px">Butuh ${m.b.vol.toLocaleString('id-ID')} t ${m.b.need.toLowerCase()} untuk ${m.b.use} · ${m.b.km} km</div><div class="bar"><i style="width:${m.block?0:m.s}%"></i></div>
+  ${m.block?'<div style="font-size:12px;color:#C8102E;margin-top:4px">Penggunaan publik mensyaratkan lolos uji pelindian (TCLP).</div>':''}</div>`).join('');}
+$('#lots').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;selLot=+tr.dataset.i;reg()});
+$('#addLot').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const n=LOTS.length+1;
+ LOTS.push({id:'SLG-2412-'+String(n).padStart(3,'0'),sup:f.get('sup')+' (contoh)',vol:+f.get('vol'),fr:f.get('fr'),tclp:+f.get('tclp'),km:+f.get('km')});selLot=LOTS.length-1;e.target.reset();reg();verOpts()});
+
+/* ---------- verifikasi ---------- */
+function verOpts(){$('#verSel').innerHTML=LOTS.map((l,i)=>`<option value="${i}">${l.id}</option>`).join('');$('#verSel').value=selLot;ver()}
+function ver(){const l=LOTS[+$('#verSel').value];const code=`JN|${l.id}|${l.fr}|${l.tclp?'TCLP-OK':'TCLP-NA'}`;
+ const q=$('#qr');q.innerHTML='';if(window.QRCode){new QRCode(q,{text:code,width:200,height:200,colorDark:'#111111',colorLight:'#ffffff'})}else{q.innerHTML='<div class="mono" style="padding:70px 10px;text-align:center">QR tidak dimuat</div>'}
+ $('#qrTxt').textContent=code;$('#verTitle').textContent=`${l.id} — ${l.sup}`;
+ const best=BUY.map(b=>({b,...score(l,b)})).filter(m=>!m.block).sort((a,b)=>b.s-a.s)[0];
+ const st=[['Diproduksi',`${l.vol.toLocaleString('id-ID')} t slag ${l.fr.toLowerCase()} dari tungku RKEF, ${l.sup}`,1],
+  ['Uji pelindian (TCLP)',l.tclp?'Lolos ambang baku mutu (contoh)':'Belum diuji — tidak boleh untuk penggunaan publik',l.tclp],
+  ['Kesesuaian SNI 8870:2019',l.tclp?'Diperiksa terhadap SNI 8870:2019 (contoh)':'Menunggu hasil uji',l.tclp],
+  ['Disalurkan ke',best?`${best.b.n} untuk ${best.b.use} (skor ${best.s}/100)`:'Belum ada pembeli yang memenuhi syarat',!!best],
+  ['Dipindai pembeli akhir','Kode ini dicetak pada setiap palet produk',0]];
+ $('#chain').innerHTML=st.map(s=>`<li class="${s[2]?'done':''}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');}
+$('#verSel').addEventListener('change',ver);
+$('#copyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#qrTxt').textContent);$('#copyMsg').textContent='Tersalin.'}catch(e){$('#copyMsg').textContent='Salin manual: '+$('#qrTxt').textContent}});
+
+route();dasbor();expChart();calc();reg();verOpts();
+</script>
+</body>
+</html>
